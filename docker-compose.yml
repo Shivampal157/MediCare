@@ -28,13 +28,14 @@ services:
       - REDIS_URL=redis://redis:6379
       - CATALOG_SERVICE_URL=http://catalog-service:4001
       - BOOKING_SERVICE_URL=http://booking-service:4002
-      - AI_SERVICE_URL=http://ai-triage-service:4003
+      - AI_SERVICE_URL=http://ai-agent-service:4005
       - WORKER_SERVICE_URL=http://notification-worker:4004
     depends_on:
       - redis
       - mongodb
       - catalog-service
       - booking-service
+      - ai-agent-service
       - ai-triage-service
       - notification-worker
     restart: unless-stopped
@@ -75,6 +76,18 @@ services:
     depends_on:
       - redis
       - mongodb
+    restart: unless-stopped
+
+  ai-agent-service:
+    build:
+      context: ./ai-agent-service
+      dockerfile: Dockerfile
+    container_name: medicare-ai-agent-service
+    ports:
+      - "4005:4005"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.0-flash}
     restart: unless-stopped
 
   ai-triage-service:

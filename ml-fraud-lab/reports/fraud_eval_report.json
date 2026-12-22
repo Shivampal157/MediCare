@@ -1,0 +1,108 @@
+{
+  "dataset": {
+    "total_transactions": 30000,
+    "fraud_rate_pct": 2.73,
+    "split": {
+      "train": 21000,
+      "val": 4500,
+      "test": 4500
+    },
+    "test_fraud_count": 126,
+    "test_no_model_fraud_loss_usd": 21340.36,
+    "fp_friction_cost_usd": 8.0
+  },
+  "best_model": "logistic_regression",
+  "models": {
+    "logistic_regression": {
+      "roc_auc": 0.8008,
+      "pr_auc": 0.2609,
+      "default_thr_0_5_f1": 0.1448,
+      "default_thr_0_5_cost_usd": 11357.18,
+      "optimal_cost_threshold": 0.74,
+      "precision_at_opt": 0.2134,
+      "recall_at_opt": 0.4286,
+      "f1_at_opt": 0.285,
+      "fpr_at_opt": 0.0455,
+      "cost_at_opt_usd": 9818.87,
+      "savings_vs_no_model_pct": 54.0,
+      "confusion_opt": {
+        "tn": 4175,
+        "fp": 199,
+        "fn": 72,
+        "tp": 54
+      }
+    },
+    "hist_gradient_boosting": {
+      "roc_auc": 0.7941,
+      "pr_auc": 0.2009,
+      "default_thr_0_5_f1": 0.162,
+      "default_thr_0_5_cost_usd": 9594.15,
+      "optimal_cost_threshold": 0.59,
+      "precision_at_opt": 0.1329,
+      "recall_at_opt": 0.5,
+      "f1_at_opt": 0.21,
+      "fpr_at_opt": 0.094,
+      "cost_at_opt_usd": 9894.29,
+      "savings_vs_no_model_pct": 53.6,
+      "confusion_opt": {
+        "tn": 3963,
+        "fp": 411,
+        "fn": 63,
+        "tp": 63
+      }
+    },
+    "mlp_neural_net": {
+      "roc_auc": 0.6778,
+      "pr_auc": 0.1449,
+      "default_thr_0_5_f1": 0.1818,
+      "default_thr_0_5_cost_usd": 15156.86,
+      "optimal_cost_threshold": 0.5,
+      "precision_at_opt": 0.1503,
+      "recall_at_opt": 0.2302,
+      "f1_at_opt": 0.1818,
+      "fpr_at_opt": 0.0375,
+      "cost_at_opt_usd": 15156.86,
+      "savings_vs_no_model_pct": 29.0,
+      "confusion_opt": {
+        "tn": 4210,
+        "fp": 164,
+        "fn": 97,
+        "tp": 29
+      }
+    }
+  },
+  "top_feature_importances": [
+    {
+      "feature": "is_cross_border",
+      "pr_auc_drop": 0.14562
+    },
+    {
+      "feature": "is_new_device",
+      "pr_auc_drop": 0.12561
+    },
+    {
+      "feature": "merchant_category",
+      "pr_auc_drop": 0.06753
+    },
+    {
+      "feature": "tx_amount",
+      "pr_auc_drop": 0.0466
+    },
+    {
+      "feature": "is_night_tx",
+      "pr_auc_drop": 0.04019
+    },
+    {
+      "feature": "geo_distance_km",
+      "pr_auc_drop": 0.0187
+    },
+    {
+      "feature": "account_age_days",
+      "pr_auc_drop": 0.01417
+    },
+    {
+      "feature": "amount_to_user_avg_ratio",
+      "pr_auc_drop": 0.00656
+    }
+  ]
+}

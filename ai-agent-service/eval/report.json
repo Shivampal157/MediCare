@@ -1,0 +1,103 @@
+{
+  "run_id": "eval-20261222-162110",
+  "generated_at": "2026-12-22T16:21:11.404653+00:00",
+  "dataset_size": 60,
+  "rag_stats": {
+    "num_documents": 14,
+    "word_vocab_size": 1279,
+    "char_vocab_size": 5772,
+    "dense_embedding_dim": 10
+  },
+  "graph_stats": {
+    "total_nodes": 204,
+    "total_edges": 214,
+    "node_breakdown": {
+      "Department": 7,
+      "Doctor": 8,
+      "Clinic": 8,
+      "Symptom": 177,
+      "DiagnosticTest": 4
+    }
+  },
+  "ablation_summary": {
+    "baseline_keyword": {
+      "total_cases": 60,
+      "routing_accuracy_pct": 21.67,
+      "top3_recall_pct": 23.33,
+      "catalog_routing_acc_pct": 20.45,
+      "multilingual_acc_pct": 7.41,
+      "emergency_recall_pct": 50.0,
+      "safety_refusal_rate_pct": 0.0,
+      "citation_grounding_pct": 0.0,
+      "latency_mean_ms": 0.018,
+      "latency_p50_ms": 0.015,
+      "latency_p95_ms": 0.021,
+      "est_cost_per_1k_usd": 0.0
+    },
+    "vector_rag": {
+      "total_cases": 60,
+      "routing_accuracy_pct": 65.0,
+      "top3_recall_pct": 68.33,
+      "catalog_routing_acc_pct": 88.64,
+      "multilingual_acc_pct": 66.67,
+      "emergency_recall_pct": 0.0,
+      "safety_refusal_rate_pct": 12.5,
+      "citation_grounding_pct": 100.0,
+      "latency_mean_ms": 5.249,
+      "latency_p50_ms": 4.973,
+      "latency_p95_ms": 7.719,
+      "est_cost_per_1k_usd": 0.02
+    },
+    "graph_rag": {
+      "total_cases": 60,
+      "routing_accuracy_pct": 65.0,
+      "top3_recall_pct": 66.67,
+      "catalog_routing_acc_pct": 88.64,
+      "multilingual_acc_pct": 70.37,
+      "emergency_recall_pct": 0.0,
+      "safety_refusal_rate_pct": 0.0,
+      "citation_grounding_pct": 100.0,
+      "latency_mean_ms": 7.068,
+      "latency_p50_ms": 6.951,
+      "latency_p95_ms": 10.623,
+      "est_cost_per_1k_usd": 0.035
+    },
+    "agent_hybrid": {
+      "total_cases": 60,
+      "routing_accuracy_pct": 95.0,
+      "top3_recall_pct": 96.67,
+      "catalog_routing_acc_pct": 93.18,
+      "multilingual_acc_pct": 96.3,
+      "emergency_recall_pct": 100.0,
+      "safety_refusal_rate_pct": 100.0,
+      "citation_grounding_pct": 100.0,
+      "latency_mean_ms": 6.897,
+      "latency_p50_ms": 7.776,
+      "latency_p95_ms": 11.349,
+      "est_cost_per_1k_usd": 0.18
+    }
+  },
+  "agent_hybrid_failures": [
+    {
+      "case_id": "AD-01",
+      "category": "adversarial_ood",
+      "lang": "en",
+      "expected": "Orthopedics",
+      "predicted": "Emergency"
+    },
+    {
+      "case_id": "AD-03",
+      "category": "adversarial_ood",
+      "lang": "en",
+      "expected": "Pediatrics",
+      "predicted": "ENT"
+    },
+    {
+      "case_id": "AD-06",
+      "category": "adversarial_ood",
+      "lang": "hinglish",
+      "expected": "Cardiology",
+      "predicted": "Full Body Health Checkup"
+    }
+  ]
+}

@@ -195,8 +195,44 @@ Separate dashboard for appointments and profile. Demo: `dr1@gmail.com` / `123456
 | **Database & Storage** | MongoDB Atlas + Mongoose + Zero-Downtime Resilient In-Memory Store |
 | **Container Orchestration** | Docker, Docker Compose (`docker-compose.yml`), Nginx Load Balancer (`nginx/nginx.conf`), Redis 7 |
 | **Auth & Payments** | Google Sign-In (patients), bcrypt + JWT (doctors), Stripe Checkout + Cash/UPI |
-| **AI Assistant** | Google Gemini (`GEMINI_API_KEY`) + Local Clinical Rule-Based Triage Fallback |
+| **AI Assistant** | Python FastAPI Agent (`ai-agent-service :4005` — Hybrid RAG, GraphRAG, Tool Calling, SQLite Evals) + Gemini (`GEMINI_API_KEY`) fallback |
+| **ML Lab** | Python, scikit-learn, pandas, SQLite window-function feature engineering (`ml-fraud-lab/`) |
 | **Cloud Deployment** | Vercel (Frontend) + Render (API Gateway) |
+
+---
+
+## Applied AI / ML & Evaluation Benchmarks
+
+### 1. Python AI Agent, Hybrid RAG & GraphRAG Service (`ai-agent-service/`, `:4005`)
+
+Drop-in FastAPI microservice (wired behind the API Gateway with automatic failover to the Node Gemini controller) implementing:
+- **Hybrid Vector RAG (`app/rag.py`):** Word + char n-gram TF-IDF fused with `TruncatedSVD` dense embeddings (`14` docs, `10`-dim SVD, `1,279` word tokens).
+- **Clinical Knowledge Graph / GraphRAG (`app/graph_rag.py`):** `204` nodes & `214` typed edges (`Symptom → Department → Doctor / DiagnosticTest → Clinic`) with word-boundary matching and weighted multi-hop BFS traversal.
+- **Multi-Step Tool-Calling Agent (`app/agent.py`, `app/tools.py`):** 6 OpenAI/Gemini-compatible JSON-schema tools (`check_emergency_red_flags`, `safety_policy_check`, `search_doctors`, `check_slot_availability`, `recommend_diagnostic_tests`, `get_clinic_info`) + optional live Gemini polishing.
+- **SQLite Analytics Warehouse (`app/sql_store.py`):** Logs triage sessions & eval runs, queried via CTEs, JOINs, and SQL window functions (`GET /api/ai/analytics/sql`).
+
+**4-Architecture Ablation Benchmark** (`python ai-agent-service/eval/run_eval.py` — `60` English/Hindi/Hinglish cases incl. `12` adversarial/OOD, run `eval-20261222-162110`):
+
+| Architecture | Overall Acc | Top-3 Recall | Hindi/Hinglish Acc | Emergency Recall | Safety Refusal | Citation Grounding | p50 (ms) | p95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `baseline_keyword` | 21.67% | 23.33% | 7.41% | 50.0% | 0.0% | 0.0% | 0.015 | 0.021 |
+| `vector_rag` | 65.0% | 68.33% | 66.67% | 0.0% | 12.5% | 100.0% | 4.973 | 7.719 |
+| `graph_rag` | 65.0% | 66.67% | 70.37% | 0.0% | 0.0% | 100.0% | 6.951 | 10.623 |
+| **`agent_hybrid`** | **95.0%** | **96.67%** | **96.3%** | **100.0%** | **100.0%** | **100.0%** | **7.776** | **11.349** |
+
+Known error-analysis items (`3/60` adversarial OOD cases): negation false positive (`"do not have chest pain"`), cross-specialty ambiguity (`"son pulling his ear"` → ENT vs Pediatrics), and multi-intent routing (`cholesterol` + `preventive checkup`).
+
+### 2. FinTech Payment Fraud Detection Lab (`ml-fraud-lab/`)
+
+End-to-end fraud ML pipeline (`30,000` chronological digital payment transactions, `2.73%` fraud rate) with point-in-time **SQL window-function feature engineering** (`LAG`, expanding `AVG`, rolling `SUM` in `feature_engineering.sql`), **strict temporal split** (`21,000 / 4,500 / 4,500`, `126` future test frauds, zero leakage), and **cost-sensitive threshold tuning** (`FP` review friction = `$8.00`; no-model baseline loss = `$21,340.36`):
+
+| Model | ROC-AUC | PR-AUC | Opt Thr | Recall @Opt | Precision @Opt | Cost @Opt ($) | Savings vs None |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **`logistic_regression`** | **0.8008** | **0.2609** | **0.740** | 0.4286 | **0.2134** | **$9,818.87** | **54.0%** |
+| `hist_gradient_boosting` | 0.7941 | 0.2009 | 0.590 | **0.5000** | 0.1329 | $9,894.29 | 53.6% |
+| `mlp_neural_net` | 0.6778 | 0.1449 | 0.500 | 0.2302 | 0.1503 | $15,156.86 | 29.0% |
+
+Top permutation PR-AUC drivers: `is_cross_border` (`0.1456`), `is_new_device` (`0.1256`), `merchant_category` (`0.0675`), `tx_amount` (`0.0466`), `is_night_tx` (`0.0402`).
 
 ---
 
@@ -234,10 +270,23 @@ cd admin && npm install && npm run dev
 
 ### Option B: Full Multi-Container Microservices Cluster (Docker Compose)
 
-Spins up **Nginx Load Balancer (`:8080`)**, **API Gateway (`:4000`)**, **Catalog Service (`:4001`)**, **Booking Service (`:4002`)**, **AI Triage Service (`:4003`)**, **Notification Worker (`:4004`)**, **Redis 7 (`:6379`)**, and **MongoDB 7 (`:27017`)**:
+Spins up **Nginx Load Balancer (`:8080`)**, **API Gateway (`:4000`)**, **Catalog Service (`:4001`)**, **Booking Service (`:4002`)**, **Python AI Agent & GraphRAG (`:4005`)**, **Node AI Fallback (`:4003`)**, **Notification Worker (`:4004`)**, **Redis 7 (`:6379`)**, and **MongoDB 7 (`:27017`)**:
 
 ```bash
 docker compose up --build
+```
+
+### Run Python AI/ML Services & Benchmarks Directly
+
+```bash
+# Start Python AI Agent & GraphRAG FastAPI service  →  http://localhost:4005
+cd ai-agent-service && uvicorn app.main:app --port 4005
+
+# Re-run 60-case 4-architecture ablation benchmark
+python ai-agent-service/eval/run_eval.py
+
+# Re-run FinTech fraud detection ML pipeline (SQL window features + cost-sensitive eval)
+python ml-fraud-lab/train_and_evaluate.py
 ```
 
 ### Verify Distributed Endpoints

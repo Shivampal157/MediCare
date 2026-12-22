@@ -73,11 +73,11 @@ class ServiceRegistry {
         },
         {
           id: "ai-triage-service",
-          name: "AI Clinical Triage Service (Gemini)",
+          name: "AI Agent & GraphRAG Service (Python FastAPI + Gemini Fallback)",
           url: process.env.AI_SERVICE_URL || "in-process://ai-triage-service:4003",
-          port: 4003,
+          port: process.env.AI_SERVICE_URL ? 4005 : 4003,
           status: "HEALTHY",
-          role: "Symptom-to-Department Triage Protected by Circuit Breaker",
+          role: "Hybrid RAG, Knowledge Graph, Tool-Calling Agent, SQL Evals & Circuit Breaker",
           ...(svcStats["ai-triage-service"] || {}),
         },
         {
