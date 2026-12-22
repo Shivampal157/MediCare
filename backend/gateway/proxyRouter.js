@@ -21,7 +21,7 @@ export function createSmartGatewayProxy() {
     {
       prefixes: ["/api/ai"],
       targetEnv: "AI_SERVICE_URL",
-      serviceName: "ai-agent-service",
+      serviceName: "ai-triage-service",
     },
   ];
 

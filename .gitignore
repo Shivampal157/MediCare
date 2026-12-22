@@ -12,7 +12,3 @@ coverage/
 *.local
 .cursor/
 terminals/
-__pycache__/
-*.py[cod]
-.venv/
-*.db
